@@ -1,0 +1,106 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// ==========================================
+// 1. KELAS INDUK (Base Class)
+// ==========================================
+class PersonilRumahSakit {
+protected:
+    string id;
+    string nama;
+    int umur;
+
+public:
+    PersonilRumahSakit(string id, string nama, int umur)
+        : id(id), nama(nama), umur(umur) {}
+
+    virtual ~PersonilRumahSakit() = default;
+
+    string getId() const { return id; }
+    string getNama() const { return nama; }
+    int getUmur() const { return umur; }
+
+    // Metode virtual murni agar setiap turunan punya tampilan sendiri
+    virtual void tampilkanProfil() const = 0;
+};
+
+// ==========================================
+// 2. KELAS TURUNAN 1: PASIEN
+// ==========================================
+class Pasien : public PersonilRumahSakit {
+private:
+    string diagnosis;
+    string ruangRawat;
+
+public:
+    Pasien(string id, string nama, int umur, string diagnosis, string ruangRawat)
+        : PersonilRumahSakit(id, nama, umur),
+          diagnosis(diagnosis),
+          ruangRawat(ruangRawat) {}
+
+    void pindahRuang(const string& ruangBaru) {
+        ruangRawat = ruangBaru;
+    }
+
+    void tampilkanProfil() const override {
+        cout << "[Pasien] " << nama
+             << " | ID: " << id
+             << " | Umur: " << umur << " th"
+             << " | Diagnosis: " << diagnosis
+             << " | Ruang: " << ruangRawat << "\n";
+    }
+};
+
+// ==========================================
+// 3. KELAS TURUNAN 2: DOKTER
+// ==========================================
+class Dokter : public PersonilRumahSakit {
+private:
+    string spesialisasi;
+    double tarifKonsultasi;
+
+public:
+    Dokter(string id, string nama, int umur, string spesialisasi, double tarifKonsultasi)
+        : PersonilRumahSakit(id, nama, umur),
+          spesialisasi(spesialisasi),
+          tarifKonsultasi(tarifKonsultasi) {}
+
+    void setTarif(double tarifBaru) {
+        if (tarifBaru >= 0) {
+            tarifKonsultasi = tarifBaru;
+        }
+    }
+
+    void tampilkanProfil() const override {
+        cout << "[Dokter] dr. " << nama
+             << " | ID: " << id
+             << " | Umur: " << umur << " th"
+             << " | Spesialisasi: " << spesialisasi
+             << " | Tarif: Rp" << tarifKonsultasi << "\n";
+    }
+};
+
+// ==========================================
+// PROGRAM UTAMA
+// ==========================================
+int main() {
+    cout << "=== SISTEM MANAJEMEN RUMAH SAKIT (C++ OOP) ===\n\n";
+
+    Dokter d1("DR-01", "Budi Santoso", 45, "Kardiologi", 250000);
+    Pasien p1("PS-01", "Rina Kusuma", 34, "Hipertensi", "Melati 201");
+
+    // Aksi spesifik pada objek turunan
+    p1.pindahRuang("Anggrek 105");
+    d1.setTarif(275000);
+
+    // Polymorphism melalui pointer kelas induk
+    vector<PersonilRumahSakit*> daftarData = {&d1, &p1};
+    for (const PersonilRumahSakit* item : daftarData) {
+        item->tampilkanProfil();
+    }
+
+    return 0;
+}
